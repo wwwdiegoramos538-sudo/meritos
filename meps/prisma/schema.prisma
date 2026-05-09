@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Rol {
+  rol_id   Int      @id @default(autoincrement())
+  nombre   String   @unique
+  activo   Boolean  @default(true)
+  maestros Maestro[]
+
+  @@map("roles")
+}
+
+model Turno {
+  turno_id  Int       @id @default(autoincrement())
+  nombre    String
+  maestros  Maestro[]
+  secciones Seccion[]
+
+  @@map("turno")
+}
+
+model Materia {
+  materia_id Int      @id @default(autoincrement())
+  nombre     String
+  maestros   Maestro[]
+
+  @@map("materia")
+}
+
+model Maestro {
+  maestro_id     Int        @id @default(autoincrement())
+  nombre         String
+  email          String?    @unique
+  contrasena     String
+  materia_id     Int?
+  turno_id       Int?
+  rol_id         Int
+  activo         Boolean    @default(true)
+  creado_en      DateTime   @default(now())
+  actualizado_en DateTime   @updatedAt
+  materia        Materia?   @relation(fields: [materia_id], references: [materia_id])
+  turno          Turno?     @relation(fields: [turno_id], references: [turno_id])
+  rol            Rol        @relation(fields: [rol_id], references: [rol_id])
+  orientaciones  Orientador[]
+
+  @@map("maestros")
+}
+
+model Grado {
+  grado_id      Int          @id @default(autoincrement())
+  nivel         Int
+  especialidad  String
+  seccion_letra String
+  activo        Boolean      @default(true)
+  anio_escolar  Int          @default(2026)
+  estudiantes   Estudiante[]
+  orientadores  Orientador[]
+  secciones     Seccion[]
+
+  @@map("grados")
+}
+
+model Seccion {
+  seccion_id  Int          @id @default(autoincrement())
+  grado_id    Int
+  turno_id    Int
+  grado       Grado        @relation(fields: [grado_id], references: [grado_id])
+  turno       Turno        @relation(fields: [turno_id], references: [turno_id])
+  estudiantes Estudiante[]
+
+  @@map("seccion")
+}
+
+model Estudiante {
+  estudiante_id        Int       @id @default(autoincrement())
+  nombre_completo      String
+  nie                  String    @unique
+  fecha_de_nacimiento  DateTime
+  telefono             String
+  direccion            String
+  responsable          String
+  telefono_responsable String
+  grado_id             Int?
+  seccion_id           Int?
+  anio_escolar         Int
+  estado               Boolean   @default(true)
+  foto_url             String?
+  grado                Grado?    @relation(fields: [grado_id], references: [grado_id])
+  seccion              Seccion?  @relation(fields: [seccion_id], references: [seccion_id])
+
+  @@map("estudiantes")
+}
+
+model Orientador {
+  orientador_id Int      @id @default(autoincrement())
+  maestro_id    Int
+  grado_id      Int?
+  anio_escolar  Int
+  activo        Boolean  @default(true)
+  maestro       Maestro  @relation(fields: [maestro_id], references: [maestro_id])
+  grado         Grado?   @relation(fields: [grado_id], references: [grado_id])
+
+  @@map("orientador")
+}
